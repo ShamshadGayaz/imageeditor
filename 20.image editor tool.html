@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Editor Tool</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --danger-color: #f87171;
+            --gray-color: #6b7280;
+            --light-gray: #e5e7eb;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
+            color: var(--dark-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .subtitle {
+            color: var(--gray-color);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 25px;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+            }
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--light-gray);
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .upload-area:hover i {
+            color: var(--primary-color);
+        }
+
+        .upload-area h3 {
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            background-color: var(--light-gray);
+            padding: 12px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--dark-color);
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        /* Editor Section */
+        .editor-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-container {
+            background-color: #f5f5f5;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            position: relative;
+        }
+
+        #imageCanvas {
+            max-width: 100%;
+            max-height: 500px;
+            display: block;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .placeholder-text {
+            color: var(--gray-color);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .placeholder-text i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            color: var(--light-gray);
+        }
+
+        .editor-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            background-color: white;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .control-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .control-btn i {
+            font-size: 1.2rem;
+        }
+
+        .control-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Tools Section */
+        .tools-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .tool-group {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .tool-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .tool-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tool-title i {
+            color: var(--primary-color);
+        }
+
+        .filter-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .filter-btn {
+            background-color: white;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .filter-btn i {
+            font-size: 1.5rem;
+        }
+
+        .filter-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .slider-container {
+            margin-top: 10px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--dark-color);
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--light-gray);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .rotate-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .rotate-btn {
+            background-color: white;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .rotate-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .rotate-btn i {
+            font-size: 1.5rem;
+        }
+
+        .rotate-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 14px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-btn i {
+            font-size: 1.2rem;
+        }
+
+        .reset-btn {
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+        }
+
+        .reset-btn:hover {
+            background-color: #d1d5db;
+        }
+
+        .download-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .download-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Crop overlay styles */
+        .crop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .crop-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .crop-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .crop-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .crop-cancel {
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+        }
+
+        .crop-cancel:hover {
+            background-color: #d1d5db;
+        }
+
+        .crop-apply {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .crop-apply:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Instructions */
+        .instructions {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .instruction-icon {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .instruction-content h4 {
+            margin-bottom: 5px;
+            color: var(--dark-color);
+        }
+
+        .instruction-content p {
+            color: var(--gray-color);
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .app-container {
+                gap: 20px;
+            }
+            
+            .editor-controls {
+                flex-direction: column;
+            }
+            
+            .filter-options, .rotate-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .instructions-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .filter-options, .rotate-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-image"></i> Image Editor Tool</h1>
+            <p class="subtitle">Upload, edit, and enhance your images with filters, cropping, rotation, and more. Download your edited images as PNG.</p>
+        </header>
+
+        <div class="app-container">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Upload Image</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop or Click to Upload</h3>
+                    <p>Supported formats: JPG, PNG, GIF, WebP</p>
+                    <p>Max size: 10MB</p>
+                    
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+                
+                <div class="file-info" id="fileInfo">
+                    <strong>Selected File:</strong> <span id="fileName">No file selected</span><br>
+                    <strong>Size:</strong> <span id="fileSize">0 KB</span><br>
+                    <strong>Dimensions:</strong> <span id="fileDimensions">0 x 0</span>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn reset-btn" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reset Editor
+                    </button>
+                </div>
+            </section>
+
+            <!-- Editor Section -->
+            <section class="editor-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> Image Editor</h2>
+                
+                <div class="canvas-container">
+                    <div class="placeholder-text" id="placeholder">
+                        <i class="fas fa-image"></i>
+                        <h3>No Image Loaded</h3>
+                        <p>Upload an image to start editing</p>
+                    </div>
+                    
+                    <canvas id="imageCanvas"></canvas>
+                    
+                    <!-- Crop overlay -->
+                    <div class="crop-overlay" id="cropOverlay">
+                        <div class="crop-container">
+                            <h3 class="section-title"><i class="fas fa-crop"></i> Crop Image</h3>
+                            <p>Drag the corners of the selection to adjust the crop area.</p>
+                            
+                            <div class="slider-container">
+                                <div class="slider-label">
+                                    <span>Crop Ratio</span>
+                                    <span class="slider-value" id="cropRatioValue">Free</span>
+                                </div>
+                                <input type="range" min="0" max="4" value="0" class="slider" id="cropRatioSlider">
+                            </div>
+                            
+                            <div class="crop-controls">
+                                <button class="crop-btn crop-cancel" id="cropCancelBtn">Cancel</button>
+                                <button class="crop-btn crop-apply" id="cropApplyBtn">Apply Crop</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-controls">
+                    <button class="control-btn" id="filterBtn">
+                        <i class="fas fa-filter"></i> Filters
+                    </button>
+                    <button class="control-btn" id="adjustBtn">
+                        <i class="fas fa-sliders-h"></i> Adjust
+                    </button>
+                    <button class="control-btn" id="cropBtn">
+                        <i class="fas fa-crop"></i> Crop
+                    </button>
+                    <button class="control-btn" id="rotateBtn">
+                        <i class="fas fa-sync-alt"></i> Rotate
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tools Section -->
+            <section class="tools-section">
+                <div class="tool-group" id="filterTools">
+                    <h3 class="tool-title"><i class="fas fa-filter"></i> Filters</h3>
+                    
+                    <div class="filter-options">
+                        <div class="filter-btn" data-filter="none">
+                            <i class="fas fa-times-circle"></i>
+                            <span class="filter-name">None</span>
+                        </div>
+                        <div class="filter-btn" data-filter="grayscale">
+                            <i class="fas fa-tint"></i>
+                            <span class="filter-name">Grayscale</span>
+                        </div>
+                        <div class="filter-btn" data-filter="sepia">
+                            <i class="fas fa-sun"></i>
+                            <span class="filter-name">Sepia</span>
+                        </div>
+                        <div class="filter-btn" data-filter="invert">
+                            <i class="fas fa-adjust"></i>
+                            <span class="filter-name">Invert</span>
+                        </div>
+                        <div class="filter-btn" data-filter="blur">
+                            <i class="fas fa-cloud"></i>
+                            <span class="filter-name">Blur</span>
+                        </div>
+                        <div class="filter-btn" data-filter="brightness">
+                            <i class="fas fa-sun"></i>
+                            <span class="filter-name">Brightness</span>
+                        </div>
+                    </div>
+                    
+                    <div class="slider-container" id="blurSliderContainer" style="display: none;">
+                        <div class="slider-label">
+                            <span>Blur Intensity</span>
+                            <span class="slider-value" id="blurValue">0px</span>
+                        </div>
+                        <input type="range" min="0" max="20" value="0" class="slider" id="blurSlider">
+                    </div>
+                    
+                    <div class="slider-container" id="brightnessSliderContainer" style="display: none;">
+                        <div class="slider-label">
+                            <span>Brightness</span>
+                            <span class="slider-value" id="brightnessValue">100%</span>
+                        </div>
+                        <input type="range" min="0" max="200" value="100" class="slider" id="brightnessSlider">
+                    </div>
+                </div>
+                
+                <div class="tool-group" id="rotateTools" style="display: none;">
+                    <h3 class="tool-title"><i class="fas fa-sync-alt"></i> Rotate & Flip</h3>
+                    
+                    <div class="rotate-options">
+                        <div class="rotate-btn" data-rotate="left">
+                            <i class="fas fa-undo"></i>
+                            <span class="rotate-name">Rotate Left</span>
+                        </div>
+                        <div class="rotate-btn" data-rotate="right">
+                            <i class="fas fa-redo"></i>
+                            <span class="rotate-name">Rotate Right</span>
+                        </div>
+                        <div class="rotate-btn" data-rotate="flipH">
+                            <i class="fas fa-arrows-alt-h"></i>
+                            <span class="rotate-name">Flip Horizontal</span>
+                        </div>
+                        <div class="rotate-btn" data-rotate="flipV">
+                            <i class="fas fa-arrows-alt-v"></i>
+                            <span class="rotate-name">Flip Vertical</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i> Download as PNG
+                    </button>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Instructions Section -->
+        <section class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use the Image Editor</h3>
+            
+            <div class="instructions-list">
+                <div class="instruction-item">
+                    <div class="instruction-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <div class="instruction-content">
+                        <h4>Upload Image</h4>
+                        <p>Click the upload area or drag & drop an image file to start editing.</p>
+                    </div>
+                </div>
+                
+                <div class="instruction-item">
+                    <div class="instruction-icon">
+                        <i class="fas fa-filter"></i>
+                    </div>
+                    <div class="instruction-content">
+                        <h4>Apply Filters</h4>
+                        <p>Choose from grayscale, sepia, invert, blur, and brightness filters. Adjust intensity with sliders.</p>
+                    </div>
+                </div>
+                
+                <div class="instruction-item">
+                    <div class="instruction-icon">
+                        <i class="fas fa-crop"></i>
+                    </div>
+                    <div class="instruction-content">
+                        <h4>Crop & Rotate</h4>
+                        <p>Crop your image by selecting an area. Rotate or flip the image as needed.</p>
+                    </div>
+                </div>
+                
+                <div class="instruction-item">
+                    <div class="instruction-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div class="instruction-content">
+                        <h4>Download</h4>
+                        <p>Once you're satisfied with your edits, download the image as a PNG file.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Image Editor Tool &copy; 2023 | Created with HTML, CSS, and JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const fileDimensions = document.getElementById('fileDimensions');
+            const canvas = document.getElementById('imageCanvas');
+            const ctx = canvas.getContext('2d');
+            const placeholder = document.getElementById('placeholder');
+            
+            // Control buttons
+            const filterBtn = document.getElementById('filterBtn');
+            const adjustBtn = document.getElementById('adjustBtn');
+            const cropBtn = document.getElementById('cropBtn');
+            const rotateBtn = document.getElementById('rotateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            // Tool sections
+            const filterTools = document.getElementById('filterTools');
+            const rotateTools = document.getElementById('rotateTools');
+            
+            // Crop elements
+            const cropOverlay = document.getElementById('cropOverlay');
+            const cropCancelBtn = document.getElementById('cropCancelBtn');
+            const cropApplyBtn = document.getElementById('cropApplyBtn');
+            const cropRatioSlider = document.getElementById('cropRatioSlider');
+            const cropRatioValue = document.getElementById('cropRatioValue');
+            
+            // Filter elements
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const blurSliderContainer = document.getElementById('blurSliderContainer');
+            const blurSlider = document.getElementById('blurSlider');
+            const blurValue = document.getElementById('blurValue');
+            const brightnessSliderContainer = document.getElementById('brightnessSliderContainer');
+            const brightnessSlider = document.getElementById('brightnessSlider');
+            const brightnessValue = document.getElementById('brightnessValue');
+            
+            // Rotate elements
+            const rotateButtons = document.querySelectorAll('.rotate-btn');
+            
+            // Application State
+            let originalImage = null;
+            let currentImage = null;
+            let currentFilter = 'none';
+            let currentBlur = 0;
+            let currentBrightness = 100;
+            let currentRotation = 0;
+            let isFlippedH = false;
+            let isFlippedV = false;
+            
+            // Crop state
+            let isCropping = false;
+            let cropStartX = 0;
+            let cropStartY = 0;
+            let cropEndX = 0;
+            let cropEndY = 0;
+            let isDraggingCrop = false;
+            let cropRatio = 0; // 0 = free, 1 = 1:1, 2 = 4:3, 3 = 16:9, 4 = 3:4
+            
+            // Initialize the app
+            function init() {
+                // Set up event listeners
+                setupEventListeners();
+                
+                // Initialize canvas
+                canvas.width = 800;
+                canvas.height = 500;
+                
+                // Draw initial placeholder
+                drawPlaceholder();
+            }
+            
+            // Set up event listeners
+            function setupEventListeners() {
+                // Upload area click
+                uploadArea.addEventListener('click', () => fileInput.click());
+                
+                // File input change
+                fileInput.addEventListener('change', handleFileUpload);
+                
+                // Drag and drop
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = 'var(--primary-color)';
+                    uploadArea.style.backgroundColor = 'rgba(67, 97, 238, 0.05)';
+                });
+                
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.style.borderColor = 'var(--light-gray)';
+                    uploadArea.style.backgroundColor = 'transparent';
+                });
+                
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = 'var(--light-gray)';
+                    uploadArea.style.backgroundColor = 'transparent';
+                    
+                    if (e.dataTransfer.files.length) {
+                        fileInput.files = e.dataTransfer.files;
+                        handleFileUpload();
+                    }
+                });
+                
+                // Control buttons
+                filterBtn.addEventListener('click', () => {
+                    setActiveControl('filter');
+                    filterTools.style.display = 'block';
+                    rotateTools.style.display = 'none';
+                });
+                
+                adjustBtn.addEventListener('click', () => {
+                    setActiveControl('adjust');
+                    filterTools.style.display = 'block';
+                    rotateTools.style.display = 'none';
+                });
+                
+                cropBtn.addEventListener('click', startCrop);
+                rotateBtn.addEventListener('click', () => {
+                    setActiveControl('rotate');
+                    filterTools.style.display = 'none';
+                    rotateTools.style.display = 'block';
+                });
+                
+                resetBtn.addEventListener('click', resetEditor);
+                downloadBtn.addEventListener('click', downloadImage);
+                
+                // Filter buttons
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        // Remove active class from all filter buttons
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        
+                        // Add active class to clicked button
+                        this.classList.add('active');
+                        
+                        // Apply the filter
+                        const filter = this.getAttribute('data-filter');
+                        applyFilter(filter);
+                    });
+                });
+                
+                // Filter sliders
+                blurSlider.addEventListener('input', function() {
+                    const value = this.value;
+                    blurValue.textContent = `${value}px`;
+                    currentBlur = parseInt(value);
+                    applyFilter('blur');
+                });
+                
+                brightnessSlider.addEventListener('input', function() {
+                    const value = this.value;
+                    brightnessValue.textContent = `${value}%`;
+                    currentBrightness = parseInt(value);
+                    applyFilter('brightness');
+                });
+                
+                // Rotate buttons
+                rotateButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const action = this.getAttribute('data-rotate');
+                        rotateImage(action);
+                    });
+                });
+                
+                // Crop controls
+                cropCancelBtn.addEventListener('click', cancelCrop);
+                cropApplyBtn.addEventListener('click', applyCrop);
+                cropRatioSlider.addEventListener('input', function() {
+                    const value = parseInt(this.value);
+                    cropRatio = value;
+                    
+                    // Update ratio display
+                    const ratios = ['Free', '1:1', '4:3', '16:9', '3:4'];
+                    cropRatioValue.textContent = ratios[value];
+                    
+                    // Update crop selection if cropping is active
+                    if (isCropping) {
+                        updateCropSelection();
+                    }
+                });
+                
+                // Canvas mouse events for cropping
+                canvas.addEventListener('mousedown', startCropSelection);
+                canvas.addEventListener('mousemove', updateCropSelection);
+                canvas.addEventListener('mouseup', endCropSelection);
+            }
+            
+            // Handle file upload
+            function handleFileUpload() {
+                const file = fileInput.files[0];
+                if (!file) return;
+                
+                // Validate file type
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file (JPG, PNG, GIF, WebP)');
+                    return;
+                }
+                
+                // Validate file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size must be less than 10MB');
+                    return;
+                }
+                
+                // Update file info
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.classList.add('show');
+                
+                // Load the image
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // Store original image
+                        originalImage = img;
+                        currentImage = img;
+                        
+                        // Update dimensions
+                        fileDimensions.textContent = `${img.width} x ${img.height}`;
+                        
+                        // Hide placeholder
+                        placeholder.style.display = 'none';
+                        
+                        // Draw the image on canvas
+                        drawImage();
+                        
+                        // Reset all filters and settings
+                        resetEditorState();
+                        
+                        // Activate filter tools
+                        setActiveControl('filter');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Draw image on canvas
+            function drawImage() {
+                if (!currentImage) return;
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Calculate dimensions to fit canvas while maintaining aspect ratio
+                const imgWidth = currentImage.width;
+                const imgHeight = currentImage.height;
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                
+                const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
+                const drawWidth = imgWidth * scale;
+                const drawHeight = imgHeight * scale;
+                const offsetX = (canvasWidth - drawWidth) / 2;
+                const offsetY = (canvasHeight - drawHeight) / 2;
+                
+                // Save context state
+                ctx.save();
+                
+                // Apply transformations for rotation and flip
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(currentRotation * Math.PI / 180);
+                
+                if (isFlippedH) ctx.scale(-1, 1);
+                if (isFlippedV) ctx.scale(1, -1);
+                
+                // Draw the image
+                ctx.drawImage(
+                    currentImage,
+                    -drawWidth / 2,
+                    -drawHeight / 2,
+                    drawWidth,
+                    drawHeight
+                );
+                
+                // Restore context state
+                ctx.restore();
+                
+                // Apply filters
+                applyCurrentFilters();
+                
+                // Draw crop selection if cropping
+                if (isCropping) {
+                    drawCropSelection();
+                }
+            }
+            
+            // Apply current filters to canvas
+            function applyCurrentFilters() {
+                if (currentFilter === 'none') return;
+                
+                // Get canvas image data
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                
+                // Apply selected filter
+                switch (currentFilter) {
+                    case 'grayscale':
+                        applyGrayscaleFilter(data);
+                        break;
+                    case 'sepia':
+                        applySepiaFilter(data);
+                        break;
+                    case 'invert':
+                        applyInvertFilter(data);
+                        break;
+                    case 'blur':
+                        // Blur is applied via CSS filter
+                        break;
+                    case 'brightness':
+                        // Brightness is applied via CSS filter
+                        break;
+                }
+                
+                // Put the modified image data back
+                ctx.putImageData(imageData, 0, 0);
+            }
+            
+            // Apply grayscale filter
+            function applyGrayscaleFilter(data) {
+                for (let i = 0; i < data.length; i += 4) {
+                    const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                    data[i] = avg;     // red
+                    data[i + 1] = avg; // green
+                    data[i + 2] = avg; // blue
+                }
+            }
+            
+            // Apply sepia filter
+            function applySepiaFilter(data) {
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    
+                    data[i] = Math.min(255, (r * 0.393) + (g * 0.769) + (b * 0.189));
+                    data[i + 1] = Math.min(255, (r * 0.349) + (g * 0.686) + (b * 0.168));
+                    data[i + 2] = Math.min(255, (r * 0.272) + (g * 0.534) + (b * 0.131));
+                }
+            }
+            
+            // Apply invert filter
+            function applyInvertFilter(data) {
+                for (let i = 0; i < data.length; i += 4) {
+                    data[i] = 255 - data[i];     // red
+                    data[i + 1] = 255 - data[i + 1]; // green
+                    data[i + 2] = 255 - data[i + 2]; // blue
+                }
+            }
+            
+            // Apply selected filter
+            function applyFilter(filter) {
+                currentFilter = filter;
+                
+                // Update UI for filter-specific sliders
+                if (filter === 'blur') {
+                    blurSliderContainer.style.display = 'block';
+                    brightnessSliderContainer.style.display = 'none';
+                    
+                    // Apply blur via CSS filter
+                    canvas.style.filter = `blur(${currentBlur}px)`;
+                } else if (filter === 'brightness') {
+                    blurSliderContainer.style.display = 'none';
+                    brightnessSliderContainer.style.display = 'block';
+                    
+                    // Apply brightness via CSS filter
+                    canvas.style.filter = `brightness(${currentBrightness}%)`;
+                } else {
+                    blurSliderContainer.style.display = 'none';
+                    brightnessSliderContainer.style.display = 'none';
+                    canvas.style.filter = 'none';
+                }
+                
+                // Redraw image with filter
+                drawImage();
+            }
+            
+            // Rotate or flip image
+            function rotateImage(action) {
+                switch (action) {
+                    case 'left':
+                        currentRotation -= 90;
+                        break;
+                    case 'right':
+                        currentRotation += 90;
+                        break;
+                    case 'flipH':
+                        isFlippedH = !isFlippedH;
+                        break;
+                    case 'flipV':
+                        isFlippedV = !isFlippedV;
+                        break;
+                }
+                
+                // Keep rotation within 0-360 range
+                if (currentRotation >= 360) currentRotation -= 360;
+                if (currentRotation < 0) currentRotation += 360;
+                
+                // Redraw image
+                drawImage();
+            }
+            
+            // Start cropping
+            function startCrop() {
+                if (!currentImage) {
+                    alert('Please upload an image first');
+                    return;
+                }
+                
+                isCropping = true;
+                cropOverlay.style.display = 'flex';
+                setActiveControl('crop');
+                
+                // Initialize crop selection to center of image
+                const canvasRect = canvas.getBoundingClientRect();
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                
+                const selectionSize = Math.min(canvasWidth, canvasHeight) * 0.6;
+                cropStartX = (canvasWidth - selectionSize) / 2;
+                cropStartY = (canvasHeight - selectionSize) / 2;
+                cropEndX = cropStartX + selectionSize;
+                cropEndY = cropStartY + selectionSize;
+                
+                // Redraw with crop selection
+                drawImage();
+            }
+            
+            // Cancel cropping
+            function cancelCrop() {
+                isCropping = false;
+                cropOverlay.style.display = 'none';
+                drawImage();
+            }
+            
+            // Apply crop
+            function applyCrop() {
+                if (!isCropping) return;
+                
+                // Calculate crop coordinates relative to image
+                const imgWidth = currentImage.width;
+                const imgHeight = currentImage.height;
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                
+                // Get the scale used to draw the image
+                const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
+                const drawWidth = imgWidth * scale;
+                const drawHeight = imgHeight * scale;
+                const offsetX = (canvasWidth - drawWidth) / 2;
+                const offsetY = (canvasHeight - drawHeight) / 2;
+                
+                // Convert crop coordinates from canvas to image space
+                const cropX = (cropStartX - offsetX) / scale;
+                const cropY = (cropStartY - offsetY) / scale;
+                const cropWidth = (cropEndX - cropStartX) / scale;
+                const cropHeight = (cropEndY - cropStartY) / scale;
+                
+                // Ensure crop coordinates are within image bounds
+                const boundedCropX = Math.max(0, Math.min(imgWidth - 1, cropX));
+                const boundedCropY = Math.max(0, Math.min(imgHeight - 1, cropY));
+                const boundedCropWidth = Math.max(1, Math.min(imgWidth - boundedCropX, cropWidth));
+                const boundedCropHeight = Math.max(1, Math.min(imgHeight - boundedCropY, cropHeight));
+                
+                // Create a temporary canvas for the cropped image
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+                
+                tempCanvas.width = boundedCropWidth;
+                tempCanvas.height = boundedCropHeight;
+                
+                // Draw the cropped portion
+                tempCtx.drawImage(
+                    currentImage,
+                    boundedCropX, boundedCropY, boundedCropWidth, boundedCropHeight,
+                    0, 0, boundedCropWidth, boundedCropHeight
+                );
+                
+                // Create a new image from the cropped canvas
+                const croppedImage = new Image();
+                croppedImage.onload = function() {
+                    currentImage = croppedImage;
+                    isCropping = false;
+                    cropOverlay.style.display = 'none';
+                    
+                    // Update dimensions display
+                    fileDimensions.textContent = `${croppedImage.width} x ${croppedImage.height}`;
+                    
+                    // Redraw the image
+                    drawImage();
+                };
+                croppedImage.src = tempCanvas.toDataURL('image/png');
+            }
+            
+            // Start crop selection
+            function startCropSelection(e) {
+                if (!isCropping) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Check if click is inside existing crop selection
+                if (x >= cropStartX && x <= cropEndX && y >= cropStartY && y <= cropEndY) {
+                    isDraggingCrop = true;
+                } else {
+                    // Start new crop selection
+                    cropStartX = x;
+                    cropStartY = y;
+                    cropEndX = x;
+                    cropEndY = y;
+                    isDraggingCrop = true;
+                }
+                
+                // Update crop selection with ratio constraint
+                updateCropSelectionWithRatio();
+                drawImage();
+            }
+            
+            // Update crop selection
+            function updateCropSelection(e) {
+                if (!isCropping || !isDraggingCrop) return;
+                
+                if (e) {
+                    const rect = canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    cropEndX = x;
+                    cropEndY = y;
+                }
+                
+                // Update crop selection with ratio constraint
+                updateCropSelectionWithRatio();
+                drawImage();
+            }
+            
+            // Update crop selection with aspect ratio constraint
+            function updateCropSelectionWithRatio() {
+                if (cropRatio === 0) return; // Free ratio
+                
+                // Define aspect ratios
+                const ratios = [
+                    null, // index 0 is free ratio
+                    { w: 1, h: 1 },   // 1:1
+                    { w: 4, h: 3 },   // 4:3
+                    { w: 16, h: 9 },  // 16:9
+                    { w: 3, h: 4 }    // 3:4
+                ];
+                
+                const ratio = ratios[cropRatio];
+                const width = cropEndX - cropStartX;
+                const height = cropEndY - cropStartY;
+                
+                // Adjust height based on width to maintain aspect ratio
+                const targetHeight = width * ratio.h / ratio.w;
+                cropEndY = cropStartY + targetHeight;
+            }
+            
+            // End crop selection
+            function endCropSelection() {
+                isDraggingCrop = false;
+                
+                // Ensure crop coordinates are valid
+                if (cropStartX > cropEndX) {
+                    [cropStartX, cropEndX] = [cropEndX, cropStartX];
+                }
+                if (cropStartY > cropEndY) {
+                    [cropStartY, cropEndY] = [cropEndY, cropStartY];
+                }
+                
+                // Ensure minimum size
+                const minSize = 20;
+                if (cropEndX - cropStartX < minSize) {
+                    cropEndX = cropStartX + minSize;
+                }
+                if (cropEndY - cropStartY < minSize) {
+                    cropEndY = cropStartY + minSize;
+                }
+                
+                // Ensure within canvas bounds
+                cropStartX = Math.max(0, Math.min(canvas.width, cropStartX));
+                cropEndX = Math.max(0, Math.min(canvas.width, cropEndX));
+                cropStartY = Math.max(0, Math.min(canvas.height, cropStartY));
+                cropEndY = Math.max(0, Math.min(canvas.height, cropEndY));
+                
+                drawImage();
+            }
+            
+            // Draw crop selection on canvas
+            function drawCropSelection() {
+                // Draw semi-transparent overlay
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Clear the selected area
+                ctx.clearRect(cropStartX, cropStartY, cropEndX - cropStartX, cropEndY - cropStartY);
+                
+                // Draw selection border
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(cropStartX, cropStartY, cropEndX - cropStartX, cropEndY - cropStartY);
+                
+                // Draw corner handles
+                ctx.fillStyle = 'white';
+                const handleSize = 8;
+                
+                // Top-left
+                ctx.fillRect(cropStartX - handleSize/2, cropStartY - handleSize/2, handleSize, handleSize);
+                // Top-right
+                ctx.fillRect(cropEndX - handleSize/2, cropStartY - handleSize/2, handleSize, handleSize);
+                // Bottom-left
+                ctx.fillRect(cropStartX - handleSize/2, cropEndY - handleSize/2, handleSize, handleSize);
+                // Bottom-right
+                ctx.fillRect(cropEndX - handleSize/2, cropEndY - handleSize/2, handleSize, handleSize);
+                
+                // Reset line dash
+                ctx.setLineDash([]);
+            }
+            
+            // Set active control button
+            function setActiveControl(control) {
+                // Remove active class from all control buttons
+                const controlBtns = document.querySelectorAll('.control-btn');
+                controlBtns.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to selected button
+                document.getElementById(`${control}Btn`).classList.add('active');
+                
+                // Show/hide tool sections
+                if (control === 'filter' || control === 'adjust') {
+                    filterTools.style.display = 'block';
+                    rotateTools.style.display = 'none';
+                } else if (control === 'rotate') {
+                    filterTools.style.display = 'none';
+                    rotateTools.style.display = 'block';
+                }
+            }
+            
+            // Reset editor to initial state
+            function resetEditor() {
+                if (!currentImage) return;
+                
+                // Reset all transformations and filters
+                currentImage = originalImage;
+                currentFilter = 'none';
+                currentBlur = 0;
+                currentBrightness = 100;
+                currentRotation = 0;
+                isFlippedH = false;
+                isFlippedV = false;
+                isCropping = false;
+                
+                // Reset UI
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.filter-btn[data-filter="none"]').classList.add('active');
+                
+                blurSlider.value = 0;
+                blurValue.textContent = '0px';
+                blurSliderContainer.style.display = 'none';
+                
+                brightnessSlider.value = 100;
+                brightnessValue.textContent = '100%';
+                brightnessSliderContainer.style.display = 'none';
+                
+                canvas.style.filter = 'none';
+                cropOverlay.style.display = 'none';
+                
+                // Update dimensions display
+                fileDimensions.textContent = `${originalImage.width} x ${originalImage.height}`;
+                
+                // Redraw original image
+                drawImage();
+                
+                // Show filter tools
+                setActiveControl('filter');
+            }
+            
+            // Reset editor state (without resetting the image)
+            function resetEditorState() {
+                currentFilter = 'none';
+                currentBlur = 0;
+                currentBrightness = 100;
+                currentRotation = 0;
+                isFlippedH = false;
+                isFlippedV = false;
+                isCropping = false;
+                
+                // Reset UI
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.filter-btn[data-filter="none"]').classList.add('active');
+                
+                blurSlider.value = 0;
+                blurValue.textContent = '0px';
+                blurSliderContainer.style.display = 'none';
+                
+                brightnessSlider.value = 100;
+                brightnessValue.textContent = '100%';
+                brightnessSliderContainer.style.display = 'none';
+                
+                canvas.style.filter = 'none';
+                cropOverlay.style.display = 'none';
+                
+                // Show filter tools
+                setActiveControl('filter');
+            }
+            
+            // Download edited image as PNG
+            function downloadImage() {
+                if (!currentImage) {
+                    alert('Please upload an image first');
+                    return;
+                }
+                
+                // Create a temporary canvas for export
+                const exportCanvas = document.createElement('canvas');
+                const exportCtx = exportCanvas.getContext('2d');
+                
+                // Set canvas size to original image dimensions (or cropped dimensions)
+                exportCanvas.width = currentImage.width;
+                exportCanvas.height = currentImage.height;
+                
+                // Apply current rotation and flip to export canvas
+                exportCtx.save();
+                exportCtx.translate(exportCanvas.width / 2, exportCanvas.height / 2);
+                exportCtx.rotate(currentRotation * Math.PI / 180);
+                
+                if (isFlippedH) exportCtx.scale(-1, 1);
+                if (isFlippedV) exportCtx.scale(1, -1);
+                
+                // Draw the image
+                exportCtx.drawImage(
+                    currentImage,
+                    -exportCanvas.width / 2,
+                    -exportCanvas.height / 2,
+                    exportCanvas.width,
+                    exportCanvas.height
+                );
+                
+                exportCtx.restore();
+                
+                // Apply filters to the exported image
+                if (currentFilter !== 'none') {
+                    const imageData = exportCtx.getImageData(0, 0, exportCanvas.width, exportCanvas.height);
+                    const data = imageData.data;
+                    
+                    switch (currentFilter) {
+                        case 'grayscale':
+                            applyGrayscaleFilter(data);
+                            break;
+                        case 'sepia':
+                            applySepiaFilter(data);
+                            break;
+                        case 'invert':
+                            applyInvertFilter(data);
+                            break;
+                        case 'brightness':
+                            // Apply brightness manually
+                            const factor = currentBrightness / 100;
+                            for (let i = 0; i < data.length; i += 4) {
+                                data[i] = Math.min(255, data[i] * factor);
+                                data[i + 1] = Math.min(255, data[i + 1] * factor);
+                                data[i + 2] = Math.min(255, data[i + 2] * factor);
+                            }
+                            break;
+                    }
+                    
+                    exportCtx.putImageData(imageData, 0, 0);
+                }
+                
+                // Apply blur (would need a more complex implementation for export)
+                // For simplicity, we'll skip blur in export for now
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.download = `edited-image-${Date.now()}.png`;
+                link.href = exportCanvas.toDataURL('image/png');
+                link.click();
+            }
+            
+            // Draw placeholder when no image is loaded
+            function drawPlaceholder() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#f5f5f5';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#cccccc';
+                ctx.font = '24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('No Image Loaded', canvas.width / 2, canvas.height / 2 - 30);
+                
+                ctx.font = '16px Arial';
+                ctx.fillText('Upload an image to start editing', canvas.width / 2, canvas.height / 2 + 10);
+                
+                // Draw icon
+                ctx.font = '48px "Font Awesome 5 Free"';
+                ctx.fillText('', canvas.width / 2, canvas.height / 2 - 80);
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' bytes';
+                else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                else return (bytes / 1048576).toFixed(1) + ' MB';
+            }
+            
+            // Initialize the application
+            init();
+        });
+    </script>
+</body>
+</html>
